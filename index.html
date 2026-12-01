@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Browser demo of a gas-turbine fault signature matrix. Synthetic data only. The matrix starts empty and is built from cases you confirm.">
+<title>Gas turbine fault signatures</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <p class="kicker">Synthetic monitoring demo</p>
+    <h1>Gas turbine fault signatures</h1>
+    <p class="lede">Upload one turbine’s time series, see what moved, and score it against a fault signature matrix. The matrix starts empty. When nothing matches, you write the signature from that case. Later cases are then recognised. Everything stays in this browser.</p>
+    <nav class="tabs" aria-label="Sections">
+      <button type="button" data-screen="case" aria-selected="true">New case</button>
+      <button type="button" data-screen="cases">Cases</button>
+      <button type="button" data-screen="matrix">Signature matrix</button>
+      <button type="button" data-screen="about">How to use</button>
+    </nav>
+  </div>
+</header>
+<main>
+  <section id="screen-case">
+    <div class="card">
+      <h2>1. Choose a file</h2>
+      <div class="row">
+        <label class="field">Synthetic demo
+          <select id="demo-file"></select>
+        </label>
+        <label class="field">Or your own CSV
+          <input id="file-input" type="file" accept=".csv,text/csv">
+        </label>
+      </div>
+      <p class="note" id="file-note">One file is one turbine and one time window. The first row is the column names.</p>
+    </div>
+    <div class="card">
+      <h2>2. Machine and mapping</h2>
+      <div class="row">
+        <label class="field">Machine class
+          <select id="machine-class"></select>
+        </label>
+        <label class="field">Combustor
+          <select id="combustor"></select>
+        </label>
+        <label class="field">Fuel
+          <select id="fuel"></select>
+        </label>
+      </div>
+      <h3>Tag mapping</h3>
+      <p class="note">Guessed from the column names. Change any row before you analyse. Choices are remembered in this browser by column name.</p>
+      <div id="mapping"></div>
+      <p><button class="primary" id="analyse" type="button">Analyse and store the case</button></p>
+    </div>
+    <div id="result" class="hidden"></div>
+  </section>
+  <section id="screen-cases" class="hidden"></section>
+  <section id="screen-matrix" class="hidden"></section>
+  <section id="screen-about" class="hidden">
+    <div class="card">
+      <h2>What this is</h2>
+      <p>A teaching demo for monitoring engineers. It reports what changed in one CSV, then scores those findings against rows you have saved. It does not ship with a library of real faults. Numbers are synthetic. This is not a procedure and not for operational decisions.</p>
+      <p>The same rules run here and in the local Streamlit and NiceGUI editions in this repository. The browser edition keeps cases and signatures in local storage on this computer. It does not call a model and it does not upload the file.</p>
+      <h2>Five-minute demo</h2>
+      <ol class="steps">
+        <li>On <b>New case</b>, pick <code>heavy_duty_nozzle_restriction_v1.csv</code> and press <b>Analyse and store the case</b>.</li>
+        <li>The diagnosis is <b>Unknown</b>. The exhaust ring went up as a ramp, pattern <code>cold_sector_adjacent</code>, on three adjacent cold probes.</li>
+        <li>In <b>Build a signature</b>, name it <code>Fuel nozzle restriction</code>. Set the exhaust ring strength to <b>strong</b>. Set <b>Load</b> and <b>Trip flag</b> to expect <b>flat</b>. Save.</li>
+        <li>Analyse <code>heavy_duty_nozzle_restriction_v2.csv</code>. Different probes and time, same shape. It is recognised. A new row stays provisional, so confidence stops at medium.</li>
+        <li>Analyse <code>heavy_duty_can_flameout_v1.csv</code>. It stays <b>Unknown</b>: trip and load moved, and the row said they stay flat. Open the scoring table to see the contradicted cells.</li>
+      </ol>
+      <h2>Your own CSV</h2>
+      <p>Use a time column and numeric signal columns. Comma-separated files and semicolon files with decimal commas both load. Ring probes are ordered by the number in the column name. Signal groups, deadbands, and the words used to guess the mapping are the same set as the local apps.</p>
+      <p><button class="ghost" id="reset-all" type="button">Start again</button> <span class="note">Clears stored cases, signatures, and remembered column mappings in this browser.</span></p>
+    </div>
+    <div class="card">
+      <h2>Local editions</h2>
+      <p>The repository also contains the original desktop apps: <code>local/streamlit</code> and <code>local/nicegui</code>. Those can talk to a model on this computer. The address is limited to localhost, and the model only rewrites text from an evidence ledger. Findings and scores are computed in code either way.</p>
+      <p>Source: <a href="https://github.com/PFN2111/gt-fault-signatures">github.com/PFN2111/gt-fault-signatures</a></p>
+    </div>
+  </section>
+  <footer class="site">Synthetic data. Product names that appear in the other teaching pages are trademarks of their owners. This demo uses plain signal names and invented traces.</footer>
+</main>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

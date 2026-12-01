@@ -1,0 +1,136 @@
+# Signal groups per machine class = the columns of the signature matrix.
+# Editable. Restart the app after changing this file.
+#
+# kind:
+#   scalar       one column
+#   ring         several probes round a ring (ordered by the number in the column name)
+#   ring_median  the median of a ring (set "of:" to the ring's id); no columns of its own
+#   pair         a demand column and a feedback column
+#   peers        several like-for-like measurements compared with each other
+#   flag         one 0/1 column.  role: trip  ->  rings, pairs and peers are analysed only up to the trip
+#
+# match:      words looked for in CSV column names when guessing the mapping (longest match wins)
+# min_change: smallest change, in the signal's own unit, that is reported (deadband)
+# rel_limit:  relative check needing no baseline - probe vs ring median, feedback vs demand,
+#             one peer vs the others. Leave out to switch that check off.
+# neighbour_limit (ring only): probe vs the mean of its two neighbours.
+
+heavy_duty:
+  label: Heavy duty
+  signals:
+    load:
+      label: Load (power output)
+      kind: scalar
+      unit: MW
+      match: [power_mw, load_mw, power, load]
+      min_change: 2.0
+    fuel_flow:
+      label: Fuel flow
+      kind: scalar
+      unit: kg/s
+      match: [fuel_gas_flow, fuel_liquid_flow, fuel_flow]
+      min_change: 0.15
+    compressor_discharge_pressure:
+      label: Compressor discharge pressure
+      kind: scalar
+      unit: bar
+      match: [compressor_discharge_pressure, discharge_pressure]
+      min_change: 0.2
+    exhaust_spread:
+      label: Exhaust thermocouple ring (spread and pattern)
+      kind: ring
+      unit: degC
+      match: [exhaust_tc, exhaust_temp, exhaust_thermocouple]
+      min_change: 15.0
+      rel_limit: 40.0
+      neighbour_limit: 40.0
+    exhaust_median:
+      label: Exhaust temperature (ring median)
+      kind: ring_median
+      of: exhaust_spread
+      unit: degC
+      min_change: 8.0
+    vibration:
+      label: Bearing vibration
+      kind: scalar
+      unit: mm/s
+      match: [vibration]
+      min_change: 0.5
+    trip:
+      label: Trip flag
+      kind: flag
+      role: trip
+      match: [trip_flag, trip]
+
+aeroderivative:
+  label: Aeroderivative
+  signals:
+    power:
+      label: Shaft power
+      kind: scalar
+      unit: MW
+      match: [shaft_power, power_mw, power]
+      min_change: 0.5
+    fuel_flow:
+      label: Fuel flow
+      kind: scalar
+      unit: kg/s
+      match: [fuel_gas_flow, fuel_liquid_flow, fuel_flow]
+      min_change: 0.04
+    gas_generator_speed:
+      label: Gas generator speed
+      kind: scalar
+      unit: rpm
+      match: [gas_generator_speed, gg_speed]
+      min_change: 25.0
+    compressor_discharge_pressure:
+      label: Compressor discharge pressure
+      kind: scalar
+      unit: bar
+      match: [compressor_discharge_pressure, discharge_pressure]
+      min_change: 0.2
+    turbine_inlet_spread:
+      label: Turbine inlet thermocouple ring (spread and pattern)
+      kind: ring
+      unit: degC
+      match: [turbine_inlet_tc, turbine_inlet_temp]
+      min_change: 15.0
+      rel_limit: 45.0
+      neighbour_limit: 45.0
+    turbine_inlet_median:
+      label: Turbine inlet temperature (ring median)
+      kind: ring_median
+      of: turbine_inlet_spread
+      unit: degC
+      min_change: 8.0
+    vsv_position:
+      label: Variable stator vanes (feedback against demand)
+      kind: pair
+      unit: "%"
+      match: [vsv]
+      demand_match: [demand, schedule, command, setpoint]
+      feedback_match: [feedback, position, actual]
+      min_change: 1.0
+      rel_limit: 2.0
+    sump_scavenge_temps:
+      label: Sump scavenge temperatures (one against the others)
+      kind: peers
+      unit: degC
+      match: [scavenge_temp, scavenge]
+      min_change: 5.0
+      rel_limit: 30.0
+    chip_detector:
+      label: Chip detector flag
+      kind: flag
+      match: [chip_detector, chip]
+    vibration:
+      label: Vibration
+      kind: scalar
+      unit: mm/s
+      match: [vibration]
+      min_change: 0.5
+    trip:
+      label: Trip flag
+      kind: flag
+      role: trip
+      match: [trip_flag, trip]

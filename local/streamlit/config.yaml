@@ -1,0 +1,66 @@
+# Gas turbine fault signature demo - settings.
+# Edit with Notepad, save, then restart the app.
+
+app:
+  db_path: data/gtdiag.sqlite      # cases, matrix and tag mappings live here
+  case_csv_dir: data/case_csv      # a copy of each uploaded CSV (for the plots)
+  demo_data_dir: demo_data
+
+detection:
+  k_sigma: 4.0              # a signal has moved when it deviates more than k residual standard deviations ...
+  sustain_minutes: 3.0      # ... for at least this long
+  end_run_min_samples: 3    # a deviation still present at the end of the analysed window (end of file or trip) needs only this many samples
+  baseline_fraction: 0.2    # length of the self-baseline window as a fraction of the file
+  baseline_min_samples: 30
+  baseline_stable_sigmas: 2.0   # baseline window is "stable" when its trend across the window is below this many sigmas
+  step_max_minutes: 2.0     # change completed faster than this = step
+  drift_min_fraction: 0.5   # change spread over more than this fraction of the file = drift, otherwise ramp
+  smooth_samples: 5         # rolling median used only to time the onset
+
+scoring:
+  weights:
+    strong: 3
+    normal: 2
+    sometimes: 1
+    flat: 2
+  unknown_threshold: 0.5    # best score below this -> "Unknown"
+  high_score: 0.7           # confidence "high" needs score >= this ...
+  high_coverage: 0.6        # ... and coverage >= this
+
+matrix:
+  suggest_min_cases: 3            # confirmed cases needed before strength changes are suggested
+  near_identical_similarity: 0.8  # rows sharing at least this fraction of identical cells are flagged
+
+# Choices offered at intake. "detect" words are looked for in the CSV column
+# names to pre-fill the dropdown. Add your own entries freely.
+options:
+  combustor_types:
+    - id: not_specified
+      label: Not specified
+      detect: []
+    - id: diffusion
+      label: Diffusion (conventional)
+      detect: [diffusion]
+    - id: lean_premix
+      label: Lean premix (dry low emissions)
+      detect: [premix, pilot_split, pilot]
+  fuels:
+    - id: not_specified
+      label: Not specified
+      detect: []
+    - id: gas
+      label: Gas
+      detect: [fuel_gas, gas_fuel, gas_flow]
+    - id: liquid
+      label: Liquid
+      detect: [liquid, fuel_oil, oil_fuel, distillate]
+    - id: dual
+      label: Dual fuel
+      detect: []
+
+# Optional local LLM. The app works fully with enabled: false.
+llm:
+  enabled: false
+  base_url: http://127.0.0.1:11434/v1   # localhost only; anything else is refused
+  model: llama3.2
+  timeout_seconds: 60
